@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxview Debugging Twit</title>
+<style>
+:root{color-scheme:light;--ink:#554938;--muted:#716e67;--red:#ed574b;--gold:#a37b41;--bg:#faf8f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#fffdf7 0%,#f8f2e7 52%,#eae5dc 100%);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);padding:20px}
+main{width:min(100%,580px);text-align:center}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 8px;font-weight:800}
+.intro{max-width:42ch;margin:8px auto 0;color:var(--muted);line-height:1.5}
+.invite{margin:0;font-weight:750}
+.clip{display:block;width:min(100%,360px);height:auto;margin:20px auto 0;border-radius:12px;background:#000}
+.stage{width:min(100%,500px);margin:auto;aspect-ratio:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:none;position:relative}.stage:focus-visible{outline:2px solid var(--gold);border-radius:16px}.stage svg{width:100%;height:100%;display:block;overflow:visible}.stage:hover #outerPent{stroke:#bb9964}.stage:active svg{transform:scale(.997)}
+#dial{transform-origin:250px 250px;transform-box:view-box;will-change:transform;transition:transform 1.85s cubic-bezier(.15,.74,.22,1)}
+@media(prefers-reduced-motion:reduce){#dial{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Maxview Debugging Twit</h1>
+<div id="stage" class="stage" role="button" tabindex="0" aria-label="Spin the Twit. Use the left or right arrow to choose a direction.">
+<svg id="art" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <radialGradient id="surface" cx="40%" cy="32%"><stop stop-color="#fffaf0"/><stop offset=".75" stop-color="#f0e8d9"/><stop offset="1" stop-color="#ddd2c0"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#f4f2ee"/><stop offset="1" stop-color="#e8e4de"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-opacity=".17"/></filter>
+ <path id="topArc" d="M 83 250 A 167 167 0 0 1 417 250"/>
+ <path id="bottomArc" d="M 83 250 A 167 167 0 0 0 417 250"/>
+</defs>
+<!-- Centered regular pentagon. Circumradius 240, apothem 194.164; ring outer radius 184. -->
+<path id="outerPent" fill="url(#surface)" stroke="#ae8c56" stroke-width="3.6" filter="url(#shadow)"/>
+<path id="innerPent" fill="none" stroke="#ac916a" stroke-opacity=".6" stroke-width="1.6"/>
+<!-- rotating eight-cell inscription ring -->
+<g id="dial">
+ <g id="ringSectors"></g>
+ <circle cx="250" cy="250" r="184" fill="none" stroke="url(#metal)" stroke-width="3"/>
+ <circle cx="250" cy="250" r="147" fill="none" stroke="#cfcac3" stroke-width="3"/>
+</g>
+<!-- Static 36-tooth triangular gear; red tooth is always at 12 o'clock. -->
+<g id="gearRotor">
+ <g id="teeth"></g>
+ <circle cx="250" cy="250" r="102" fill="url(#metal)" stroke="#ddd8d1" stroke-width="2.5"/>
+ <circle cx="250" cy="250" r="88" fill="none" stroke="#a8a29a" stroke-width="2" stroke-dasharray="2 5"/>
+ <circle cx="250" cy="250" r="68" fill="#fbfaf7" stroke="#d8d3cc" stroke-width="2.6"/>
+ <circle cx="250" cy="250" r="16" fill="#f4f2ee" stroke="#d8d3cc" stroke-width="3"/>
+ <circle cx="250" cy="250" r="5.5" fill="#ffffff" stroke="#d8d3cc" stroke-width="1.5"/>
+</g>
+</svg>
+</div>
+<p class="invite">Tap or click the Twit to give it a spin!</p>
+<p class="intro">I gave these as individually wrapped gifts to Dev, I&amp;T, and management at our company holiday party.</p>
+<video class="clip" controls playsinline preload="metadata" width="720" height="1280" aria-label="Twit video">
+ <source src="assets/img-2674.mp4" type="video/mp4">
+ <a href="assets/img-2674.mp4">Download the Twit video</a>
+</video>
+</main>
+<script>
+(()=>{
+ const NS='http://www.w3.org/2000/svg',count=36,degree=360/count;
+ const svg=document.getElementById('art'),teeth=document.getElementById('teeth'),sectors=document.getElementById('ringSectors');
+ const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e};
+ function polar(r,a){const t=(a-90)*Math.PI/180;return [250+r*Math.cos(t),250+r*Math.sin(t)]}
+ function coords(r,a){return polar(r,a).map(n=>n.toFixed(3)).join(',')}
+ function pentagon(radius){return 'M'+Array.from({length:5},(_,i)=>coords(radius,i*72)).join(' L')+' Z'}
+ document.getElementById('outerPent').setAttribute('d',pentagon(240));
+ document.getElementById('innerPent').setAttribute('d',pentagon(231));
+ // True 36-tooth triangular profile; tooth 0 has the greatest y-axis elevation.
+ for(let i=0;i<count;i++){
+   const a=i*degree;
+   el('polygon',{points:[[101,a-4.8],[120,a],[101,a+4.8]].map(([r,t])=>coords(r,t)).join(' '),fill:i===0?'#ed5146':'#f8f6f2',stroke:i===0?'#ffc7af':'#d6d2cb','stroke-width':1.05},teeth);
+ }
+ const labels=['Logoff ★','maint mode','Re Schedule','Seong ?','Press "Set"','reg file','BOUNCE','✓ SVCs'];
+ const defs=svg.querySelector('defs');
+ for(let i=0;i<8;i++){
+   const a=-22.5+i*45,b=a+45,dark=i%2===1;
+   const region=`M${coords(183,a)} A183 183 0 0 1 ${coords(183,b)} L${coords(148,b)} A148 148 0 0 0 ${coords(148,a)} Z`;
+   el('path',{d:region,fill:dark?'#000000':'#ffffff',stroke:'#9a9a9a','stroke-width':1.5},sectors);
+   const id='twit-label-'+i;
+   el('path',{id,d:`M${coords(165,a+2)} A165 165 0 0 1 ${coords(165,b-2)}`,fill:'none'},defs);
+   const text=el('text',{'font-family':'Arial Narrow,Arial,sans-serif','font-size':labels[i].length>10?13.4:16.2,'font-weight':900,fill:dark?'#ffffff':'#000000'},sectors);
+   el('textPath',{href:'#'+id,'startOffset':'50%','text-anchor':'middle'},text).textContent=labels[i];
+ }
+ const dial=document.getElementById('dial');
+ let total=0,busy=false;
+ function spin(direction){
+   if(busy)return;
+   busy=true;
+   const step=11+Math.floor(Math.random()*21);
+   total+=direction*step;
+   dial.style.transform=`rotate(${total*degree}deg)`;
+   const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?30:1850;
+   setTimeout(()=>{busy=false},delay);
+ }
+ const stage=document.getElementById('stage');
+ stage.addEventListener('click',e=>{const box=svg.getBoundingClientRect();spin(e.clientX<box.left+box.width/2?-1:1)});
+ stage.addEventListener('keydown',e=>{
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();spin(e.key==='ArrowLeft'?-1:1)}
+   else if(e.key==='Enter'||e.key===' '){e.preventDefault();spin(1)}
+ });
+})();
+</script>
+</body>
+</html>
